@@ -1,0 +1,73 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor<<Aggregate Root>> #FFCC99
+    BackgroundColor<<Entity>> #CCFFCC
+    BackgroundColor<<Value Object>> #99CCFF
+    BackgroundColor<<Enumeration>> #FFCCCC
+    BorderColor black
+}
+
+package "Reservation Context" {
+    class Reservation <<Aggregate Root>> {
+        # ReservationId reservationId
+        - CustomerId customerId
+        - RestaurantId restaurantId
+        - TimeSlot timeSlot
+        - PartyDetails partyDetails
+        - ReservationStatus status
+        + getReservationId() : ReservationId
+        + confirm() : void
+        + cancel() : void
+    }
+
+    class ReservationId <<Value Object>> {
+        - UUID value
+        + generate() : ReservationId
+    }
+
+    class CustomerId <<Value Object>> {
+        - UUID value
+    }
+
+    class RestaurantId <<Value Object>> {
+        - UUID value
+    }
+
+    class TimeSlot <<Value Object>> {
+        - LocalDate date
+        - LocalTime startTime
+        - LocalTime endTime
+        + overlapsWith(other : TimeSlot) : boolean
+    }
+
+    class PartyDetails <<Value Object>> {
+        - int partySize
+        - String specialRequests
+        + isValidSize() : boolean
+    }
+
+    class ReservationStatus <<Enumeration>> {
+        PENDING
+        CONFIRMED
+        CANCELLED
+        COMPLETED
+    }
+
+    Reservation *-- ReservationId : 1-to-1
+    Reservation --> CustomerId : 1-to-1
+    Reservation --> RestaurantId : 1-to-1
+    Reservation *-- TimeSlot : 1-to-1
+    Reservation *-- PartyDetails : 1-to-1
+    Reservation *-- ReservationStatus : 1-to-1
+}
+
+legend right
+  |= Color |= Element |
+  |<#FFCC99>| Aggregate Root |
+  |<#CCFFCC>| Entity |
+  |<#99CCFF>| Value Object |
+  |<#FFCCCC>| Enumeration |
+endlegend
+@enduml

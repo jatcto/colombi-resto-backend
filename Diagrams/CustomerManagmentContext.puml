@@ -1,0 +1,61 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor<<Aggregate Root>> #FFCC99
+    BackgroundColor<<Entity>> #CCFFCC
+    BackgroundColor<<Value Object>> #99CCFF
+    BackgroundColor<<Enumeration>> #FFCCCC
+    BorderColor black
+}
+
+package "Customer Context" {
+    class Customer <<Aggregate Root>> {
+        # CustomerId customerId
+        - Name fullName
+        - ContactInfo contactInfo
+        - Set<DietaryPreference> dietaryPreferences
+        + getCustomerId() : CustomerId
+        + getFullName() : Name
+        + addDietaryPreference(pref : DietaryPreference) : void
+    }
+
+    class CustomerId <<Value Object>> {
+        - UUID value
+        + generate() : CustomerId
+    }
+
+    class Name <<Value Object>> {
+        - String firstName
+        - String lastName
+        + getFirstName() : String
+        + getLastName() : String
+    }
+
+    class ContactInfo <<Value Object>> {
+        - String email
+        - String phone
+        + getEmail() : String
+        + getPhone() : String
+    }
+
+    class DietaryPreference <<Value Object>> {
+        - String allergy
+        - String preference
+        + isValid() : boolean
+    }
+
+    Customer *-- CustomerId : 1-to-1
+    Customer *-- Name : 1-to-1
+    Customer *-- ContactInfo : 1-to-1
+    Customer *-- "0..*" DietaryPreference : 1-to-many
+}
+
+legend right
+  |= Color |= Element |
+  |<#FFCC99>| Aggregate Root |
+  |<#CCFFCC>| Entity |
+  |<#99CCFF>| Value Object |
+  |<#FFCCCC>| Enumeration |
+endlegend
+@enduml

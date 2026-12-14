@@ -1,0 +1,70 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor<<Aggregate Root>> #FFCC99
+    BackgroundColor<<Entity>> #CCFFCC
+    BackgroundColor<<Value Object>> #99CCFF
+    BackgroundColor<<Enumeration>> #FFCCCC
+    BorderColor black
+}
+
+package "Restaurant Context" {
+    class Restaurant <<Aggregate Root>> {
+        - RestaurantId restaurantId
+        - String name
+        - Address address
+        - int capacity
+        - List<OperatingHour> operatingHours
+        - List<Dish> menuItems
+        + getRestaurantId() : RestaurantId
+        + getName() : String
+        + updateCapacity(newCapacity : int) : void
+    }
+
+    class RestaurantId <<Value Object>> {
+        - UUID value
+        + generate() : RestaurantId
+    }
+
+    class Address <<Value Object>> {
+        - String street
+        - String city
+        - String postalCode
+        + getCity() : String
+    }
+
+    class OperatingHour <<Value Object>> {
+        - DayOfWeek day
+        - LocalTime openTime
+        - LocalTime closeTime
+        + isOpenAt(time : LocalTime) : boolean
+    }
+
+    class Dish <<Value Object>> {
+        - String title
+        - Money price
+        + getTitle() : String
+    }
+
+    class Money <<Value Object>> {
+        - BigDecimal amount
+        - Currency currency
+        + isValid() : boolean
+    }
+
+    Restaurant *-- RestaurantId : 1-to-1
+    Restaurant *-- Address : 1-to-1
+    Restaurant *-- "1..*" OperatingHour : 1-to-many
+    Restaurant *-- "0..*" Dish : 1-to-many
+    Dish *-- Money : 1-to-1
+}
+
+legend right
+  |= Color |= Element |
+  |<#FFCC99>| Aggregate Root |
+  |<#CCFFCC>| Entity |
+  |<#99CCFF>| Value Object |
+  |<#FFCCCC>| Enumeration |
+endlegend
+@enduml
